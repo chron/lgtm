@@ -102,7 +102,7 @@ Neither region is canonically correct.
 
 ### 6. Cat Tax
 
-Bread, Toast, Mila, or Angus has entered the call and immediately improved it.
+Bread, Toast, Mila, Kira, or Angus has entered the call and immediately improved it.
 
 | Choice | Outcome |
 | --- | --- |

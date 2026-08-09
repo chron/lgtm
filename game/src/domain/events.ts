@@ -319,7 +319,7 @@ export const eventDefinitions: readonly EventDefinition[] = [
   {
     id: "cat-tax",
     title: "Cat Tax",
-    setup: "Bread, Toast, Mila, or Angus has entered the call and immediately improved it.",
+    setup: "Bread, Toast, Mila, Kira, or Angus has entered the call and immediately improved it.",
     artLabel: "CAT HAS JOINED",
     artTreatment: "call-grid",
     eligibility: alwaysEligible,
