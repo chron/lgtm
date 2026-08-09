@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import type { CardInstance } from "../domain/models";
 import { gameReducer, initialGameState } from "../game/gameReducer";
 import { automationUnavailableReason } from "./CycleScreen";
