@@ -29,6 +29,8 @@ export interface StartOptions {
 export interface FinishResult {
   outcome: Outcome;
   score?: number | undefined;
+  /** How far the run got, such as rounds cleared. Leaderboards rank it before score. */
+  progress?: number | undefined;
   /** Active play time. Leave it out to use the time between start and finish. */
   durationMs?: number | undefined;
   meta?: Record<string, unknown> | undefined;
@@ -74,6 +76,7 @@ export interface BoardRow {
   rank: number;
   name: string;
   score: number;
+  progress: number;
   meta: Record<string, unknown>;
   /** The row belongs to this player. */
   me: boolean;
@@ -209,7 +212,9 @@ export function createPlay(options: PlayOptions): Play {
   function send(path: string, body: Record<string, unknown>): void {
     if (!endpoint) return;
     const item: Queued = { path, body: { ...body, game: options.game, at: Date.now() } };
-    void serial(() => post(item)).then((result) => {
+    // A hidden page may be closing, so its writes can't wait behind others. Its player cookie is set by then.
+    const hidden = typeof document !== "undefined" && document.visibilityState === "hidden";
+    void (hidden ? post(item) : serial(() => post(item))).then((result) => {
       if (result === "retry") writeQueue([...readQueue(), item]);
       else if (result === "ok" && readQueue().length) void serial(flush);
     });
