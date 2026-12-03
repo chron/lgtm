@@ -251,6 +251,16 @@ main:focus {
   background: var(--mint);
 }
 
+.title-screen__actions .title-account-button {
+  color: inherit;
+  text-decoration: none;
+}
+
+.title-screen__actions .title-account-button:hover,
+.title-screen__actions .title-account-button:focus-visible {
+  background: var(--yellow);
+}
+
 .title-screen__actions .button:not(:disabled):active {
   box-shadow: 2px 2px 0 var(--ink);
   transform: translate(4px, 4px);

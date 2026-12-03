@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LibraryBig, Trophy } from "lucide-react";
+import { CircleUserRound, LibraryBig, LogIn, Trophy } from "lucide-react";
 import type { DispatchProps } from "../app/types";
 import titleLeviSolo from "../assets/title/title-levi-solo-v1.webp";
 import titleMergeConflict from "../assets/title/title-merge-conflict-v1.webp";
@@ -10,6 +10,7 @@ import titleShipIt from "../assets/title/title-ship-it-v1.webp";
 import titleSquadCutIn from "../assets/title/title-squad-cut-in-v2.webp";
 import { formatLgtmExpansion, getLgtmExpansion, lgtmExpansions } from "../brand";
 import { createRequestedRunSeed } from "../game/random";
+import { loadAccount, type PlayAccount } from "../play/playSync";
 
 interface TitleScreenProps extends DispatchProps {
   onOpenAchievements: () => void;
@@ -42,6 +43,15 @@ export function TitleScreen({
   );
   const [titleHeroKey, setTitleHeroKey] = useState<TitleHeroKey>("cut-in");
   const expansion = getLgtmExpansion(expansionIndex);
+  const [account, setAccount] = useState<PlayAccount | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void loadAccount().then((loaded) => alive && setAccount(loaded));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -104,6 +114,20 @@ export function TitleScreen({
             <LibraryBig aria-hidden="true" />
             Codex
           </button>
+          {account && (
+            <a
+              className="button button--text title-menu-button title-account-button"
+              href={account.href}
+              title={
+                account.name
+                  ? "Signed in to prestidge.dev. See your stats."
+                  : "Keep your achievements across devices and prestidge.dev games."
+              }
+            >
+              {account.name ? <CircleUserRound aria-hidden="true" /> : <LogIn aria-hidden="true" />}
+              {account.name ?? "Sign in"}
+            </a>
+          )}
         </div>
       </div>
       <figure className={`title-screen__canvas title-screen__canvas--${titleHeroKey}`}>

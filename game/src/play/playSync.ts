@@ -64,3 +64,18 @@ export async function syncAchievements(
   ]);
   return achievementDefinitions.map((a) => a.id).filter((id) => unlocked.has(id));
 }
+
+export interface PlayAccount {
+  /** The signed-in player's name, or null for an anonymous player. */
+  name: string | null;
+  href: string;
+}
+
+/** Where the title screen's account button goes. Null when syncing is off or the API can't be reached. */
+export async function loadAccount(): Promise<PlayAccount | null> {
+  if (!loadTelemetryPreference()) return null;
+  const me = await play.me();
+  if (!me) return null;
+  if (!me.user) return { name: null, href: play.signInUrl() };
+  return { name: me.user.name || me.user.email || "Your stats", href: "https://prestidge.dev/me" };
+}
