@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Settings } from "lucide-react";
 import {
+  achievementDefinitions,
   haveSameAchievements,
   loadAchievements,
   saveAchievements,
@@ -28,6 +29,7 @@ import { developers, getCycle } from "../domain/content";
 import { eventDefinitions } from "../domain/events";
 import type { CardInstance, TaskState } from "../domain/models";
 import { discardQueuedProductionTelemetry, logGameAction } from "../game/actionLog";
+import { reportAchievements, reportRunAction, syncAchievements } from "../play/playSync";
 import { gameSoundCuesForAction, playGameSounds } from "../game/sound";
 import type { GameAction } from "../game/gameReducer";
 import type { GameState } from "../game/gameReducer";
@@ -548,6 +550,7 @@ export function App() {
     stateRef.current = stateAfter;
     reducerDispatch(action);
     logGameAction(action, stateBefore, stateAfter);
+    reportRunAction(action, stateBefore, stateAfter);
     playGameSounds(
       gameSoundCuesForAction(action, stateBefore, stateAfter),
       soundEnabledRef.current,
@@ -565,6 +568,24 @@ export function App() {
     loadAchievements(),
   );
   const [achievementQueue, setAchievementQueue] = useState<readonly AchievementId[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void syncAchievements(loadAchievements()).then((merged) => {
+      if (cancelled) return;
+      setUnlockedAchievements((current) => {
+        const next = achievementDefinitions
+          .map((achievement) => achievement.id)
+          .filter((id) => current.includes(id) || merged.includes(id));
+        if (haveSameAchievements(current, next)) return current;
+        saveAchievements(next);
+        return next;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const mainRef = useRef<HTMLElement>(null);
   const hasRun = Boolean(state.run);
   const retroOutcome = state.screen.name === "retro" ? state.screen.outcome : undefined;
@@ -590,6 +611,7 @@ export function App() {
     });
     if (haveSameAchievements(unlockedAchievements, next)) return;
     const newlyUnlocked = next.filter((id) => !unlockedAchievements.includes(id));
+    reportAchievements(newlyUnlocked);
     saveAchievements(next);
     setUnlockedAchievements(next);
     setAchievementQueue((current) => [

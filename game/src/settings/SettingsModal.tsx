@@ -148,8 +148,8 @@ export function SettingsModal({
             <div className="settings-modal__copy">
               <strong>Share playtest data</strong>
               <p id={descriptionId}>
-                Send anonymous choices, run timing, and balance results. Never names, photos, or a
-                device ID.
+                Send anonymous choices, run timing, and balance results, and keep your achievements
+                on your prestidge.dev stats. Uses an anonymous player ID, never names or photos.
               </p>
             </div>
             <button

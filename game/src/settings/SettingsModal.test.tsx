@@ -27,7 +27,7 @@ describe("settings modal", () => {
     expect(markup).toContain('aria-label="Show tutorial on next run"');
     expect(markup).toContain('aria-checked="false"');
     expect(markup).toContain("Share playtest data");
-    expect(markup).toContain("Never names, photos, or a device ID.");
+    expect(markup).toContain("Uses an anonymous player ID, never names or photos.");
     expect(markup.match(/role="switch"/g)).toHaveLength(4);
     expect(markup).toContain('aria-checked="true"');
   });
